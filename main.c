@@ -1,52 +1,54 @@
 #include <stdio.h>
-#include <stdlib.h>
+#include <assert.h>
 
-struct Matrix {
-    int rows;
-    int cols;
-    int *data;
-};
+#include "matrix.h"
 
-int matrix_index(int row, int col, int cols){
-    return (row * cols) + col;
-}
+int main(void)
+{
+    struct Matrix a = {0};
+    struct Matrix b = {0};
+    struct Matrix result = {0};
 
-int matrix_set(struct Matrix *m, int row, int col, int value){
-    
-    if (row >= 0 && col >= 0 && row < m->rows && col < m->cols){
-        int index = matrix_index(row, col, m->cols);
-        m->data[index] = value;
-        return 1;
-    } else {
-        return 0;
-    }
-}
+    assert(matrix_init(&a, 2, 2));
+    assert(matrix_init(&b, 2, 2));
 
-void matrix_destroy(struct Matrix *m){
-    m->rows = 0;
-    m->cols = 0;
-    free(m->data);
-    m->data = NULL;
-}
+    matrix_fill(&a, 2.0);
+    matrix_fill(&b, 3.0);
 
-int main(){
-    struct Matrix m = {2, 3, NULL};
-    int count = m.rows * m.cols;
+    // Addition
+    assert(matrix_add(&result, &a, &b));
+    assert(result.data[0] == 5.0);
 
-    m.data = malloc(count * sizeof *m.data);
+    //Subtraction
+    assert(matrix_subtract(&result, &a, &b));
+    assert(result.data[0] == -1.0);
 
-    if (m.data == NULL){
-        return 1;
-    }
+    //Multiplication
+    assert(matrix_multiply(&result, &a, &b));
+    assert(result.data[0] == 12.0);
 
-    int i = 0;
-    while (i < count){
-        m.data[i] = 0;
-        i = i+1;
-    }
+    //Scaling
+    matrix_scale(&a, 2.0);
+    assert(a.data[0] == 4.0);
 
-    matrix_set(&m, 1, 2, 99);
-    printf("%d\n", m.data[count - 1]);
+    //Element access
+    double value;
+    assert(matrix_set(&a, 0, 1, 7.0));
+    assert(matrix_get(&a, 0, 1, &value));
+    assert(value == 7.0);
+
+    //Transposition 
+    assert(matrix_transpose(&result, &a));
+    assert(result.data[2] == 7.0);
+
+    //Bounds checking 
+    assert(!matrix_set(&a, 5, 5, 1.0));
+
+    matrix_destroy(&a);
+    matrix_destroy(&b);
+    matrix_destroy(&result);
+
+    printf("Passed\n");
 
     return 0;
 }
